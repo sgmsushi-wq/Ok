@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>codetoroad — Discord Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0e11; --surface: #16181d; --card: #1e2028;
+      --border: #2a2d36; --text: #e8eaf0; --muted: #6b7280;
+      --accent: #5865f2; --green: #23a55a; --yellow: #f0b232;
+      --red: #ed4245; --tag-bg: #2c2f3a;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh; overflow-x: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(88,101,242,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(88,101,242,.04) 1px, transparent 1px);
+      background-size: 40px 40px; pointer-events: none; z-index: 0;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13,14,17,.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px; height: 52px;
+    }
+    .topbar-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 15px; letter-spacing: .04em; color: var(--text);
+    }
+    .topbar-logo svg { width: 22px; height: 22px; fill: var(--accent); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .topbar-id { font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+    .live-pill {
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(35,165,90,.12); border: 1px solid rgba(35,165,90,.3);
+      border-radius: 99px; padding: 3px 9px; font-size: 10px;
+      color: var(--green); letter-spacing: .06em; display: none;
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1.4s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+    .page {
+      position: relative; z-index: 1;
+      max-width: 960px; margin: 0 auto; padding: 48px 24px 80px;
+    }
+    .banner {
+      width: 100%; height: 160px; border-radius: 12px 12px 0 0;
+      background: linear-gradient(135deg, #3c4acf 0%, #1e2a6e 50%, #0d0e11 100%);
+      position: relative; overflow: hidden;
+    }
+    .banner::after {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(45deg, transparent, transparent 18px,
+        rgba(255,255,255,.025) 18px, rgba(255,255,255,.025) 19px);
+    }
+    .profile-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-top: none; border-radius: 0 0 12px 12px;
+      padding: 0 28px 28px; position: relative;
+    }
+    .avatar-wrap {
+      position: absolute; top: -52px; left: 28px;
+      width: 96px; height: 96px; border-radius: 50%;
+      border: 6px solid var(--card);
+      background: linear-gradient(135deg, #5865f2, #3b47c5);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-size: 34px; font-weight: 800; color: #fff;
+      overflow: visible;
+    }
+    .avatar-img {
+      width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
+    }
+    .avatar-letter { font-family: 'Syne', sans-serif; font-size: 34px; font-weight: 800; color: #fff; }
+    .status-dot {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 3px solid var(--card); position: absolute; bottom: 0; right: 0;
+      background: #747f8d;
+    }
+    .status-dot.online  { background: var(--green); }
+    .status-dot.idle    { background: var(--yellow); }
+    .status-dot.dnd     { background: var(--red); }
+
+    .profile-header-row {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      padding-top: 60px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;
+    }
+    .display-name {
+      font-family: 'Syne', sans-serif; font-size: 26px;
+      font-weight: 800; letter-spacing: .01em; line-height: 1; margin-bottom: 5px;
+    }
+    .handle { font-size: 13px; color: var(--muted); letter-spacing: .04em; }
+    .handle span { color: var(--accent); }
+
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      background: var(--tag-bg); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 10px;
+      font-size: 11px; font-weight: 500; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--muted);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .badge.accent { border-color: var(--accent); color: var(--accent); background: rgba(88,101,242,.1); }
+    .badge.green  { border-color: var(--green);  color: var(--green);  background: rgba(35,165,90,.1); }
+    .badge.yellow { border-color: var(--yellow); color: var(--yellow); background: rgba(240,178,50,.1); }
+    .badge.red    { border-color: var(--red);    color: var(--red);    background: rgba(237,66,69,.1); }
+
+    .custom-status {
+      display: none; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--muted); margin: 6px 0 10px;
+    }
+    .bio {
+      font-size: 13px; color: #9da3ae; line-height: 1.7;
+      margin-bottom: 16px; border-left: 2px solid var(--accent); padding-left: 12px;
+    }
+    .uid-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--tag-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 14px; font-size: 12px;
+      color: var(--muted); cursor: pointer; transition: border-color .2s, color .2s;
+      margin-top: 8px; user-select: all;
+    }
+    .uid-chip:hover { border-color: var(--accent); color: var(--text); }
+
+    .section-label {
+      font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 14px; margin-top: 32px;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 640px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 16px;
+      transition: border-color .2s, transform .2s;
+    }
+    .stat-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .stat-label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .stat-value { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--text); line-height: 1; }
+    .stat-value.green  { color: var(--green); }
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.yellow { color: var(--yellow); }
+    .stat-value.red    { color: var(--red); }
+    .stat-sub { font-size: 10px; color: var(--muted); margin-top: 6px; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+    .info-block {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px;
+    }
+    .info-block-title { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .info-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row-key { color: var(--muted); flex-shrink: 0; }
+    .info-row-val { color: var(--text); font-weight: 500; text-align: right; word-break: break-all; padding-left: 8px; }
+    .info-row-val.green  { color: var(--green); }
+    .info-row-val.accent { color: var(--accent); }
+    .info-row-val.yellow { color: var(--yellow); }
+    .info-row-val.red    { color: var(--red); }
+
+    .activity-item {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 18px; margin-bottom: 10px;
+      font-size: 12px; transition: border-color .2s;
+    }
+    .activity-item:hover { border-color: var(--accent); }
+    .activity-icon {
+      width: 48px; height: 48px; border-radius: 8px;
+      background: var(--tag-bg); display: flex; align-items: center;
+      justify-content: center; font-size: 22px; flex-shrink: 0; overflow: hidden;
+    }
+    .activity-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .activity-name { font-weight: 600; font-size: 13px; margin-bottom: 3px; font-family: 'Syne', sans-serif; }
+    .activity-detail { color: var(--muted); font-size: 11px; margin-bottom: 1px; }
+    .activity-time { margin-left: auto; color: var(--muted); font-size: 11px; white-space: nowrap; padding-left: 10px; }
+
+    .spotify-card {
+      display: none; background: var(--surface);
+      border: 1px solid rgba(29,185,84,.35);
+      border-radius: 10px; padding: 16px 20px;
+      align-items: center; gap: 16px; margin-bottom: 10px;
+    }
+    .spotify-card.visible { display: flex; }
+    .spotify-art { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: var(--tag-bg); }
+    .spotify-label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #1db954; margin-bottom: 4px; }
+    .spotify-track { font-size: 14px; font-weight: 700; font-family: 'Syne', sans-serif; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .spotify-artist { font-size: 11px; color: var(--muted); }
+    .prog-bar-bg { height: 3px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .prog-bar-fill { height: 100%; background: #1db954; border-radius: 99px; transition: width .5s linear; }
+
+    .fade-in { opacity: 0; transform: translateY(14px); animation: fadeUp .55s ease forwards; }
+    .fade-in:nth-child(1) { animation-delay:.05s }
+    .fade-in:nth-child(2) { animation-delay:.12s }
+    .fade-in:nth-child(3) { animation-delay:.19s }
+    .fade-in:nth-child(4) { animation-delay:.26s }
+    .fade-in:nth-child(5) { animation-delay:.33s }
+    .fade-in:nth-child(6) { animation-delay:.40s }
+    @keyframes fadeUp { to { opacity:1; transform:none } }
+
+    .loading-msg { text-align:center; padding:80px 0; color:var(--muted); font-size:13px; letter-spacing:.06em; }
+    .spinner { width:28px; height:28px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; margin:0 auto 16px; }
+    @keyframes spin { to { transform:rotate(360deg) } }
+    .error-notice {
+      background:rgba(237,66,69,.08); border:1px solid rgba(237,66,69,.25);
+      border-radius:8px; padding:12px 16px; font-size:12px; color:#f28b8d; display:none; margin-bottom:20px;
+    }
+    .no-activity { color:var(--muted); font-size:12px; padding:14px 0; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.01.043.028.057a19.9 19.9 0 0 0 5.993 3.03.077.077 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+    Profile Stats
+  </div>
+  <div class="topbar-right">
+    <div class="live-pill" id="live-pill"><div class="live-dot"></div>LIVE</div>
+    <div class="topbar-id" id="topbar-status">Connecting...</div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="loading-msg" id="loading"><div class="spinner"></div>Fetching from Lanyard API...</div>
+  <div class="error-notice" id="err">Could not load data. Make sure you've joined <strong>discord.gg/lanyard</strong> and try refreshing.</div>
+
+  <div id="main" style="display:none;">
+
+    <div class="fade-in">
+      <div class="banner" id="banner"></div>
+      <div class="profile-card">
+        <div class="avatar-wrap" id="avatar-wrap">
+          <span class="avatar-letter" id="avatar-letter">C</span>
+          <div class="status-dot" id="status-dot"></div>
+        </div>
+        <div class="profile-header-row">
+          <div>
+            <div class="display-name" id="display-name">—</div>
+            <div class="handle"><span>@</span><span id="username">—</span></div>
+          </div>
+          <div class="badge-row" id="badge-row"></div>
+        </div>
+        <div class="custom-status" id="custom-status">
+          <span id="cs-emoji"></span><span id="cs-text"></span>
+        </div>
+        <div class="bio" id="bio">Loading...</div>
+        <div class="uid-chip" id="uid-chip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+          1394983323624804362
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label fade-in">Overview</div>
+    <div class="stats-grid fade-in">
+      <div class="stat-card">
+        <div class="stat-label">Account Age</div>
+        <div class="stat-value accent" id="s-age">—</div>
+        <div class="stat-sub" id="s-since">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Status</div>
+        <div class="stat-value" id="s-status">—</div>
+        <div class="stat-sub" id="s-status-sub">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active On</div>
+        <div class="stat-value" id="s-platform" style="font-size:15px;padding-top:6px;">—</div>
+        <div class="stat-sub" id="s-platform-sub"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Activities</div>
+        <div class="stat-value accent" id="s-acts">0</div>
+        <div class="stat-sub">running now</div>
+      </div>
+    </div>
+
+    <div class="two-col fade-in">
+      <div class="info-block">
+        <div class="info-block-title">Account</div>
+        <div class="info-row"><span class="info-row-key">Username</span><span class="info-row-val accent" id="i-user">—</span></div>
+        <div class="info-row"><span class="info-row-key">Display Name</span><span class="info-row-val" id="i-dname">—</span></div>
+        <div class="info-row"><span class="info-row-key">User ID</span><span class="info-row-val" style="font-size:10px;">1394983323624804362</span></div>
+        <div class="info-row"><span class="info-row-key">Discriminator</span><span class="info-row-val" id="i-discrim">—</span></div>
+        <div class="info-row"><span class="info-row-key">Nitro</span><span class="info-row-val" id="i-nitro">—</span></div>
+        <div class="info-row"><span class="info-row-key">Avatar</span><span class="info-row-val" id="i-avatar" style="font-size:10px;">—</span></div>
+      </div>
+      <div class="info-block">
+        <div class="info-block-title">Presence</div>
+        <div class="info-row"><span class="info-row-key">Status</span><span class="info-row-val" id="p-status">—</span></div>
+        <div class="info-row"><span class="info-row-key">Desktop</span><span class="info-row-val" id="p-desktop">—</span></div>
+        <div class="info-row"><span class="info-row-key">Mobile</span><span class="info-row-val" id="p-mobile">—</span></div>
+        <div class="info-row"><span class="info-row-key">Web</span><span class="info-row-val" id="p-web">—</span></div>
+        <div class="info-row"><span class="info-row-key">Spotify</span><span class="info-row-val" id="p-spotify">—</span></div>
+        <div class="info-row"><span class="info-row-key">Custom Status</span><span class="info-row-val" id="p-custom" style="font-size:11px;">—</span></div>
+      </div>
+    </div>
+
+    <div class="section-label fade-in" id="sp-label" style="display:none;">Now Playing on Spotify</div>
+    <div class="spotify-card fade-in" id="spotify-card">
+      <img class="spotify-art" id="sp-art" src="" alt="" />
+      <div style="flex:1;min-width:0;">
+        <div class="spotify-label">♫ Spotify</div>
+        <div class="spotify-track" id="sp-track">—</div>
+        <div class="spotify-artist" id="sp-artist">—</div>
+        <div class="prog-bar-bg"><div class="prog-bar-fill" id="sp-prog" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="section-label fade-in">Current Activities</div>
+    <div id="acts-list"><div class="no-activity">No active activities.</div></div>
+
+    <div class="section-label fade-in">Account Details</div>
+    <div class="info-block fade-in">
+      <div class="info-row"><span class="info-row-key">Created</span><span class="info-row-val green" id="d-created">—</span></div>
+      <div class="info-row"><span class="info-row-key">Account Age</span><span class="info-row-val" id="d-age">—</span></div>
+      <div class="info-row"><span class="info-row-key">Snowflake</span><span class="info-row-val" style="font-size:10px;">1394983323624804362</span></div>
+      <div class="info-row"><span class="info-row-key">Avatar Hash</span><span class="info-row-val" id="d-avhash" style="font-size:10px;">—</span></div>
+      <div class="info-row"><span class="info-row-key">Decoration</span><span class="info-row-val" id="d-deco">—</span></div>
+      <div class="info-row"><span class="info-row-key">Banner Color</span><span class="info-row-val" id="d-banner">—</span></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const UID = '1394983323624804362';
+const EPOCH = BigInt(1420070400000);
+
+const $ = id => document.getElementById(id);
+function setText(id, val, cls) {
+  const el = $(id); if (!el) return;
+  el.textContent = val ?? '—';
+  if (cls) { el.className = el.className.replace(/\b(green|yellow|red|accent)\b/g,''); el.classList.add(cls); }
+}
+function statusCls(s) { return {online:'green',idle:'yellow',dnd:'red',offline:''}[s]||''; }
+function statusTxt(s) { return {online:'Online',idle:'Idle',dnd:'Do Not Disturb',offline:'Offline'}[s]||s||'—'; }
+function calcAge(d) {
+  const n=new Date(); let y=n.getFullYear()-d.getFullYear(),m=n.getMonth()-d.getMonth(),dd=n.getDate()-d.getDate();
+  if(dd<0){m--;dd+=30} if(m<0){y--;m+=12}
+  return y>0?y+'y '+m+'m':m>0?m+'m '+dd+'d':dd+'d';
+}
+function elapsed(ms) {
+  const s=Math.floor(ms/1000),m=Math.floor(s/60),h=Math.floor(m/60);
+  return h>0?h+'h '+(m%60)+'m':m>0?m+'m '+(s%60)+'s':s+'s';
+}
+
+async function load() {
+  try {
+    const r = await fetch(`https://api.lanyard.rest/v1/users/${UID}`);
+    const j = await r.json();
+    if (!j.success) throw new Error(j.error?.message||'fail');
+    render(j.data);
+  } catch(e) {
+    $('loading').style.display='none';
+    $('err').style.display='block';
+    setText('topbar-status','Error loading');
+    console.error(e);
+  }
+}
+
+function render(d) {
+  $('loading').style.display='none';
+  $('err').style.display='none';
+  $('main').style.display='block';
+  $('live-pill').style.display='flex';
+  setText('topbar-status','Live · Lanyard');
+
+  const u = d.discord_user;
+  const cs = d.client_status || {};
+
+  // Avatar
+  const aw = $('avatar-wrap');
+  if (u.avatar) {
+    const ext = u.avatar.startsWith('a_') ? 'gif' : 'webp';
+    $('avatar-letter').innerHTML = `<img class="avatar-img" src="https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${ext}?size=128" alt="" />`;
+  } else {
+    $('avatar-letter').textContent = u.username.charAt(0).toUpperCase();
+  }
+  const dot = $('status-dot');
+  dot.className = 'status-dot ' + (d.discord_status||'offline');
+
+  // Banner
+  if (u.banner_color) {
+    $('banner').style.background = `linear-gradient(135deg, ${u.banner_color} 0%, #1e2a6e 60%, #0d0e11 100%)`;
+  }
+
+  // Names
+  setText('display-name', u.global_name || u.username);
+  setText('username', u.username);
+  setText('i-user', u.username, 'accent');
+  setText('i-dname', u.global_name || '(none)');
+  setText('i-discrim', u.discriminator==='0' ? 'Pomelo' : '#'+u.discriminator);
+  setText('i-nitro', u.premium_type ? ['—','Nitro Classic','Nitro','Nitro Basic'][u.premium_type]||'Nitro' : 'None');
+  setText('i-avatar', u.avatar || 'Default');
+  setText('d-avhash', u.avatar || 'Default');
+  setText('d-deco', u.avatar_decoration_data ? 'Yes' : 'None');
+  setText('d-banner', u.banner_color || 'None');
+
+  // Badges
+  const br = $('badge-row');
+  br.innerHTML = '';
+  const sc = statusCls(d.discord_status);
+  br.innerHTML += `<span class="badge ${sc}">${statusTxt(d.discord_status)}</span>`;
+  if (u.premium_type) br.innerHTML += `<span class="badge accent">✦ Nitro</span>`;
+  if (u.public_flags & (1<<6)) br.innerHTML += `<span class="badge yellow">🏠 HypeSquad</span>`;
+  if (u.public_flags & (1<<22)) br.innerHTML += `<span class="badge green">⚡ Active Dev</span>`;
+
+  // Custom status
+  const ca = (d.activities||[]).find(a=>a.type===4);
+  if (ca && (ca.state||ca.emoji?.name)) {
+    $('custom-status').style.display='flex';
+    $('cs-emoji').textContent = ca.emoji?.name||'';
+    $('cs-text').textContent = ca.state||'';
+    setText('p-custom', (ca.emoji?.name?ca.emoji.name+' ':'')+( ca.state||''));
+  } else {
+    setText('p-custom','None');
+  }
+
+  setText('bio', 'Developer · scripting roads in Roblox and beyond.');
+
+  // Presence
+  setText('p-status', statusTxt(d.discord_status), sc);
+  setText('p-desktop', cs.desktop ? statusTxt(cs.desktop) : 'Offline', cs.desktop ? statusCls(cs.desktop) : '');
+  setText('p-mobile',  cs.mobile  ? statusTxt(cs.mobile)  : 'Offline', cs.mobile  ? statusCls(cs.mobile)  : '');
+  setText('p-web',     cs.web     ? statusTxt(cs.web)     : 'Offline', cs.web     ? statusCls(cs.web)     : '');
+  setText('p-spotify', d.listening_to_spotify ? 'Yes' : 'No', d.listening_to_spotify?'green':'');
+
+  // Overview stats
+  const created = new Date(Number((BigInt(UID)>>BigInt(22))+EPOCH));
+  setText('s-age', calcAge(created), 'accent');
+  setText('s-since', 'since '+created.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}));
+  setText('s-status', statusTxt(d.discord_status), sc);
+  setText('s-status-sub', d.discord_status||'offline');
+
+  const plats = Object.keys(cs);
+  setText('s-platform', plats.length ? plats.map(p=>p.charAt(0).toUpperCase()+p.slice(1)).join(' + ') : 'Offline');
+  setText('s-platform-sub', plats.length ? plats.join(', ') : '');
+
+  const realActs = (d.activities||[]).filter(a=>a.type!==4);
+  setText('s-acts', realActs.length, realActs.length?'accent':'');
+
+  // Account details
+  setText('d-created', created.toLocaleString('en-US',{weekday:'short',month:'long',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}), 'green');
+  setText('d-age', calcAge(created));
+
+  // Spotify
+  if (d.listening_to_spotify && d.spotify) {
+    const sp = d.spotify;
+    $('sp-label').style.display='block';
+    $('spotify-card').classList.add('visible');
+    $('sp-art').src = sp.album_art_url||'';
+    setText('sp-track', sp.song);
+    setText('sp-artist', 'by '+sp.artist+' · '+sp.album);
+    if (sp.timestamps) {
+      const prog = Math.min(100, ((Date.now()-sp.timestamps.start)/(sp.timestamps.end-sp.timestamps.start))*100);
+      $('sp-prog').style.width = prog+'%';
+    }
+  } else {
+    $('sp-label').style.display='none';
+    $('spotify-card').classList.remove('visible');
+  }
+
+  // Activities
+  const al = $('acts-list');
+  al.innerHTML='';
+  if (!realActs.length) {
+    al.innerHTML='<div class="no-activity">No active activities right now.</div>';
+  } else {
+    realActs.forEach(act=>{
+      const el = document.createElement('div');
+      el.className='activity-item';
+      let icon='';
+      if (act.assets?.large_image) {
+        const src = act.assets.large_image.startsWith('mp:external/')
+          ? 'https://media.discordapp.net/external/'+act.assets.large_image.replace('mp:external/','')
+          : `https://cdn.discordapp.com/app-assets/${act.application_id}/${act.assets.large_image}.png`;
+        icon=`<div class="activity-icon"><img src="${src}" alt="" onerror="this.parentNode.textContent='${act.name.charAt(0)}'" /></div>`;
+      } else {
+        icon=`<div class="activity-icon">${act.name.charAt(0)}</div>`;
+      }
+      const detail = [act.details,act.state].filter(Boolean).join(' · ');
+      const time = act.timestamps?.start ? elapsed(Date.now()-act.timestamps.start)+' elapsed' : '';
+      el.innerHTML = icon+`<div><div class="activity-name">${act.name}</div>${detail?`<div class="activity-detail">${detail}</div>`:''}</div><div class="activity-time">${time}</div>`;
+      al.appendChild(el);
+    });
+  }
+
+  // UID copy
+  $('uid-chip').onclick = () => {
+    navigator.clipboard.writeText(UID);
+    $('uid-chip').style.borderColor='var(--green)';
+    $('uid-chip').style.color='var(--green)';
+    setTimeout(()=>{ $('uid-chip').style.borderColor=''; $('uid-chip').style.color=''; },1400);
+  };
+}
+
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>
